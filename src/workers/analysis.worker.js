@@ -47,10 +47,10 @@ async function processAnalysisJob(job) {
         contentRecord.status = 'ANALYZING';
         await contentRecord.save();
 
-        // 4. Download file from ImageKit
+        // 4. Download content from ImageKit
         const buffer = await downloadFile(contentRecord.storageUrl);
 
-        // 5. Verify file integrity
+        // 5. Verify content integrity
         const calculatedHash = calculateSHA256(buffer);
 
         if (calculatedHash !== contentRecord.sha256) {
@@ -59,7 +59,7 @@ async function processAnalysisJob(job) {
             );
         }
 
-        // 6. Perform file analysis
+        // 6. Perform content analysis
         const entropy = calculateEntropy(buffer);
         const strings = extractStrings(buffer);
 
@@ -82,7 +82,7 @@ async function processAnalysisJob(job) {
             }
         );
 
-        // 8. Mark file as completed
+        // 8. Mark content as completed
         contentRecord.status = 'COMPLETED';
         await contentRecord.save();
 
@@ -97,7 +97,7 @@ async function processAnalysisJob(job) {
 
     } catch (error) {
 
-        // Update file status based on remaining attempts
+        // Update content status based on remaining attempts
         if (contentRecord) {
             const maxAttempts = job.opts.attempts || 1;
 

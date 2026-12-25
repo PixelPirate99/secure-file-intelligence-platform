@@ -82,7 +82,7 @@ async function uploadFile(req, res) {
         content: contentRecord._id
     });
 
-    // Queue only when new content was created
+    // Queue analysis when content is new or needs reprocessing
     if (shouldQueueAnalysis) {
         await analysisQueue.add('analyse-file', {
             contentId: contentRecord._id.toString()
@@ -194,40 +194,46 @@ async function getFileById(req, res) {
 
 }
 
-async function getFIleAnalysis(req, res) {
 
+async function getFIleAnalysis(req, res) {
     const file = await File.findOne({
         _id: req.params.fileId,
         owner: req.user.userId
-    });
+    }).populate('content');
 
     if (!file) {
         return res.status(404).json({
             message: 'File not found'
-        })
+        });
     }
 
-    if (file.status !== 'COMPLETED') {
+    if (!file.content) {
+        return res.status(404).json({
+            message: 'File content not found'
+        });
+    }
+
+    if (file.content.status !== 'COMPLETED') {
         return res.status(409).json({
             message: 'File analysis is not complete yet',
-            status: file.status
-        })
+            status: file.content.status
+        });
     }
 
     const analysis = await Analysis.findOne({
-        file: file._id
+        content: file.content._id
     });
 
     if (!analysis) {
         return res.status(404).json({
             message: 'Analysis not found'
-        })
+        });
     }
 
     return res.status(200).json({
-        message: 'File Analysis retrieved successfull',
+        message: 'File analysis retrieved successfully',
         analysis: analysis
-    })
+    });
 }
 
 module.exports = { uploadFile, getAllFiles, getFileById, getFIleAnalysis };

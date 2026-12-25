@@ -15,6 +15,10 @@ const getFileSchema = Joi.object({
         .uppercase()
         .valid('QUEUED', 'ANALYZING', 'COMPLETED', 'FAILED'),
 
+    owner: Joi.string()
+        .trim()
+        .max(100),
+
     page: Joi.number()
         .integer()
         .min(1)
